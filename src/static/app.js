@@ -17,18 +17,29 @@ document.addEventListener("DOMContentLoaded", () => {
       Object.entries(activities).forEach(([name, details]) => {
         const activityCard = document.createElement("div");
         activityCard.className = "activity-card";
-
+      
         const spotsLeft = details.max_participants - details.participants.length;
-
+      
+        // Create participants list
+        const participantsList = details.participants
+          .map((participant) => `<li>${participant}</li>`)
+          .join("");
+      
         activityCard.innerHTML = `
           <h4>${name}</h4>
           <p>${details.description}</p>
           <p><strong>Schedule:</strong> ${details.schedule}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          <div class="participants-section">
+            <strong>Participants:</strong>
+            <ul class="participants-list">
+              ${participantsList || "<li>No participants yet</li>"}
+            </ul>
+          </div>
         `;
-
+      
         activitiesList.appendChild(activityCard);
-
+      
         // Add option to select dropdown
         const option = document.createElement("option");
         option.value = name;
