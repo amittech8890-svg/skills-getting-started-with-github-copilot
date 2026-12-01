@@ -20,9 +20,14 @@ document.addEventListener("DOMContentLoaded", () => {
       
         const spotsLeft = details.max_participants - details.participants.length;
       
-        // Create participants list
+        // Create participants list with delete icons
         const participantsList = details.participants
-          .map((participant) => `<li>${participant}</li>`)
+          .map((participant) => `
+            <li>
+              <span>${participant}</span>
+              <button class="delete-participant" data-activity="${name}" data-participant="${participant}">❌</button>
+            </li>
+          `)
           .join("");
       
         activityCard.innerHTML = `
@@ -45,6 +50,35 @@ document.addEventListener("DOMContentLoaded", () => {
         option.value = name;
         option.textContent = name;
         activitySelect.appendChild(option);
+      });
+      
+      // Event listener for delete participant buttons
+      document.addEventListener("click", async (event) => {
+        if (event.target.classList.contains("delete-participant")) {
+          const button = event.target;
+          const activityName = button.dataset.activity;
+          const participantEmail = button.dataset.participant;
+      
+          try {
+            const response = await fetch(
+              `/activities/${encodeURIComponent(activityName)}/unregister?email=${encodeURIComponent(participantEmail)}`,
+              {
+                method: "DELETE",
+              }
+            );
+      
+            if (response.ok) {
+              alert(`${participantEmail} has been removed from ${activityName}`);
+              fetchActivities(); // Refresh the activities list
+            } else {
+              const result = await response.json();
+              alert(result.detail || "Failed to remove participant");
+            }
+          } catch (error) {
+            console.error("Error removing participant:", error);
+            alert("An error occurred. Please try again.");
+          }
+        }
       });
     } catch (error) {
       activitiesList.innerHTML = "<p>Failed to load activities. Please try again later.</p>";
